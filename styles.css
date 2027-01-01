@@ -63,6 +63,7 @@ h2 { margin: 0; font-size: 18px; }
 .bubble { max-width: 88%; padding: 11px 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.45; }
 .bubble.user { align-self: flex-end; background: #153b55; }
 .bubble.assistant { align-self: flex-start; background: #0d202e; border: 1px solid #1d3b51; }
+.reply-speak { display: block; margin-top: 8px; padding: 6px 10px; font-size: 13px; }
 .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-bottom: 3px; }
 .composer input { min-width: 0; }
 dialog { width: min(430px, calc(100% - 28px)); border: 1px solid #294a60; border-radius: 16px; background: #0b1a28; color: #e8f8ff; padding: 0; }

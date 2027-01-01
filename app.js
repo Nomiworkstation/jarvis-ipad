@@ -50,6 +50,7 @@ function appendMessage(role, text) {
 }
 
 function currentVoice() {
+  if (!("speechSynthesis" in window)) return null;
   const voices = speechSynthesis.getVoices();
   const chosen = voices.find((voice) => voice.name === localStorage.getItem("jarvis-cloud-voice"));
   if (chosen) return chosen;
@@ -59,7 +60,10 @@ function currentVoice() {
 }
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    $("statusText").textContent = "Is browser mein bol kar jawab dena supported nahi.";
+    return;
+  }
   const utterance = new SpeechSynthesisUtterance(text);
   const style = localStorage.getItem("jarvis-cloud-voice-style") || "playful-female";
   const voice = currentVoice();
@@ -71,8 +75,24 @@ function speak(text) {
   }
   utterance.rate = style === "gentle-female" ? 0.94 : 1.02;
   utterance.pitch = style === "device-default" ? 1 : 1.2;
+  utterance.onerror = (event) => {
+    $("statusText").textContent = `Voice playback error: ${event.error}`;
+  };
+  utterance.onend = () => {
+    $("statusText").textContent = "Mic daba kar baat karein";
+  };
   speechSynthesis.cancel();
   speechSynthesis.speak(utterance);
+}
+
+function addSpeakButton(message) {
+  const button = document.createElement("button");
+  button.className = "reply-speak secondary";
+  button.type = "button";
+  button.textContent = "🔊 Sunao";
+  message.dataset.speechText = message.textContent;
+  button.addEventListener("click", () => speak(message.dataset.speechText));
+  message.appendChild(button);
 }
 
 async function askJarvis(prompt, image = null) {
@@ -129,7 +149,7 @@ async function askJarvis(prompt, image = null) {
     const answer = result.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Provider returned no text answer.");
     reply.textContent = answer.trim();
-    speak(reply.textContent);
+    addSpeakButton(reply);
   } catch (error) {
     const detail = String(error.message || error).split(config.apiKey).join("[hidden]");
     reply.textContent = `AI se connect nahi hua: ${detail}. Settings mein provider/key check karein.`;
@@ -241,7 +261,10 @@ $("availableModels").addEventListener("change", (event) => {
   configFields.model.value = event.target.value;
 });
 
-$("settingsOpen").addEventListener("click", () => settingsDialog.showModal());
+$("settingsOpen").addEventListener("click", () => {
+  loadVoiceOptions();
+  settingsDialog.showModal();
+});
 $("editSetup").addEventListener("click", () => {
   settingsDialog.close();
   showConfig();
@@ -320,7 +343,9 @@ if (SpeechRecognition) {
   recognition.addEventListener("end", () => $("micButton").classList.remove("listening"));
   recognition.addEventListener("error", (event) => {
     $("micButton").classList.remove("listening");
-    $("statusText").textContent = `Mic error: ${event.error}`;
+    $("statusText").textContent = ["service-not-allowed", "not-allowed"].includes(event.error)
+      ? "Browser mic speech supported nahi. Keyboard ka mic/dictation use karein."
+      : `Mic error: ${event.error}`;
   });
 } else {
   $("micButton").disabled = true;

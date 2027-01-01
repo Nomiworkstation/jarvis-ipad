@@ -1,4 +1,4 @@
-const CACHE = "jarvis-pwa-v2";
+const CACHE = "jarvis-pwa-v3";
 const BASE = new URL("./", self.location);
 const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
