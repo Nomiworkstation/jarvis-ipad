@@ -21,3 +21,4 @@ Microphone and camera permissions work from the HTTPS Pages site. Local AI/Ollam
 ## Deploy
 
 GitHub Actions publishes the repository root to GitHub Pages on pushes to `main`.
+If Pages has not been enabled for the repository yet, the owner must open **Settings → Pages** and select **GitHub Actions** as the build source once.
