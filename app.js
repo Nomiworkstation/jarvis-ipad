@@ -33,6 +33,8 @@ function showConfig() {
   configFields.endpoint.value = config.endpoint || defaults.gemini.endpoint;
   configFields.model.value = config.model || defaults.gemini.model;
   configFields.apiKey.value = config.apiKey || "";
+  $("loadGeminiModels").hidden = configFields.provider.value !== "gemini";
+  $("availableModels").hidden = true;
   $("setupCard").hidden = false;
   $("prompt").disabled = true;
   $("micButton").disabled = true;
@@ -108,14 +110,29 @@ async function askJarvis(prompt, image = null) {
         ],
       }),
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message || `Provider returned ${response.status}`);
+    const responseText = await response.text();
+    let result;
+    try {
+      result = JSON.parse(responseText) || {};
+    } catch {
+      result = {};
+    }
+    if (!response.ok) {
+      const detail = result.error?.message || result.message;
+      if (response.status === 404) {
+        throw new Error(
+          `Provider returned 404${detail ? `: ${detail}` : " (model ya endpoint nahi mila)"}. Settings mein "Find available Gemini models" dabayein.`
+        );
+      }
+      throw new Error(detail || `Provider returned ${response.status}`);
+    }
     const answer = result.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Provider returned no text answer.");
     reply.textContent = answer.trim();
     speak(reply.textContent);
   } catch (error) {
-    reply.textContent = `AI se connect nahi hua: ${error.message}. Settings mein provider/key check karein.`;
+    const detail = String(error.message || error).split(config.apiKey).join("[hidden]");
+    reply.textContent = `AI se connect nahi hua: ${detail}. Settings mein provider/key check karein.`;
   } finally {
     $("statusText").textContent = "Mic daba kar baat karein";
   }
@@ -163,6 +180,65 @@ $("saveSetup").addEventListener("click", () => {
   $("prompt").disabled = false;
   $("micButton").disabled = false;
   $("statusText").textContent = "Mic daba kar baat karein";
+});
+
+configFields.provider.addEventListener("change", () => {
+  $("loadGeminiModels").hidden = configFields.provider.value !== "gemini";
+  $("availableModels").hidden = true;
+});
+
+$("loadGeminiModels").addEventListener("click", async () => {
+  const apiKey = configFields.apiKey.value.trim();
+  if (!apiKey) {
+    alert("Pehle Gemini API key paste karein.");
+    return;
+  }
+
+  const button = $("loadGeminiModels");
+  button.disabled = true;
+  button.textContent = "Models dhoond raha hai...";
+  try {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": apiKey },
+    });
+    const responseText = await response.text();
+    let result;
+    try {
+      result = JSON.parse(responseText) || {};
+    } catch {
+      result = {};
+    }
+    if (!response.ok) {
+      throw new Error(result.error?.message || `Google returned ${response.status}`);
+    }
+
+    const models = (result.models || [])
+      .filter((model) => model.name && model.supportedGenerationMethods?.includes("generateContent"))
+      .map((model) => model.name.replace(/^models\//, ""));
+    if (!models.length) throw new Error("Is key ke liye koi text-generation model available nahi mila.");
+
+    const modelSelect = $("availableModels");
+    modelSelect.replaceChildren(...models.map((model) => new Option(model, model)));
+    modelSelect.hidden = false;
+    const preferred = models.includes(configFields.model.value)
+      ? configFields.model.value
+      : models.find((model) => /flash/i.test(model) && !/preview|experimental/i.test(model)) ||
+        models.find((model) => /flash/i.test(model)) ||
+        models[0];
+    modelSelect.value = preferred;
+    configFields.model.value = preferred;
+    alert(`Available model select ho gaya: ${preferred}`);
+  } catch (error) {
+    const detail = String(error.message || error).replaceAll(apiKey, "[hidden]").slice(0, 300);
+    alert(`Gemini models nahi milay: ${detail}`);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Find available Gemini models";
+  }
+});
+
+$("availableModels").addEventListener("change", (event) => {
+  configFields.model.value = event.target.value;
 });
 
 $("settingsOpen").addEventListener("click", () => settingsDialog.showModal());
