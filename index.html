@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#081522" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Jarvis AI</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR VOICE ASSISTANT</p>
+          <h1>Jarvis</h1>
+        </div>
+        <button id="settingsOpen" class="secondary" type="button">Settings</button>
+      </header>
+
+      <section id="setupCard" class="card setup">
+        <h2>One-time AI setup</h2>
+        <p>Choose a provider and add its API key. Your key stays in this browser.</p>
+        <label for="provider">Provider</label>
+        <select id="provider">
+          <option value="gemini">Gemini-compatible endpoint</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Other OpenAI-compatible endpoint</option>
+        </select>
+        <label for="endpoint">API endpoint</label>
+        <input id="endpoint" type="url" autocomplete="url" />
+        <label for="model">Model</label>
+        <input id="model" autocomplete="off" />
+        <label for="apiKey">API key</label>
+        <input id="apiKey" type="password" autocomplete="off" placeholder="Paste provider key" />
+        <button id="saveSetup" class="primary" type="button">Save and start</button>
+        <small>Provider usage may have limits or charges. Keys and prompts go directly to that provider.</small>
+      </section>
+
+      <section class="assistant">
+        <button id="micButton" class="orb" type="button" aria-label="Talk to Jarvis">
+          <span></span>
+        </button>
+        <p id="statusText">Mic daba kar baat karein</p>
+      </section>
+
+      <section class="card camera">
+        <video id="cameraPreview" autoplay playsinline muted></video>
+        <div class="camera-actions">
+          <button id="cameraButton" class="secondary" type="button">Camera start</button>
+          <button id="lookButton" class="secondary" type="button" disabled>Isay dekho</button>
+        </div>
+      </section>
+
+      <section id="messages" class="messages" aria-live="polite">
+        <article class="bubble assistant">Assalam-o-alaikum! Main Jarvis hoon. Kya kaam hai?</article>
+      </section>
+
+      <form id="chatForm" class="composer">
+        <input id="prompt" autocomplete="off" placeholder="Type ya mic se baat karein..." />
+        <button class="primary" type="submit">Send</button>
+      </form>
+
+      <dialog id="settingsDialog">
+        <form method="dialog" class="dialog-content">
+          <button class="close" aria-label="Close settings">×</button>
+          <h2>Jarvis settings</h2>
+          <label for="voiceStyle">Voice style</label>
+          <select id="voiceStyle">
+            <option value="playful-female">Larki ki awaaz — playful</option>
+            <option value="gentle-female">Larki ki awaaz — gentle</option>
+            <option value="device-default">Device default</option>
+          </select>
+          <label for="voiceSelect">Available voice</label>
+          <select id="voiceSelect"><option value="">Automatic selection</option></select>
+          <button id="previewVoice" class="secondary" type="button">Voice preview</button>
+          <button id="editSetup" class="secondary" type="button">Change AI provider/key</button>
+          <small>Female voices depend on voices available on your iPad/browser.</small>
+        </form>
+      </dialog>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
